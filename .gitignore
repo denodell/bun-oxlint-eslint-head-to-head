@@ -1,0 +1,6 @@
+tools/node_modules/
+repos/
+effect-bench/
+excal-bench/
+out/
+__pycache__/
