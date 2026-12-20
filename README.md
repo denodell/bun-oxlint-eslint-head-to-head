@@ -1,4 +1,4 @@
-# bun-oxlint-eslint-head-to-head
+# Bun's linter vs Oxlint vs ESLint - head-to-head
 
 This compares ESLint, Oxlint and bun lint on two codebases. The first is Effect's source with typescript-eslint's type-aware rules, which is the setup from Bun 1.5's release post. The second is Excalidraw, linted with the setups from Vite's React TypeScript template.
 
