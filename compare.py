@@ -4,7 +4,9 @@
 --loose ignores the column, the @typescript-eslint/ prefix and Oxlint's react/ naming for react-hooks and react-refresh rules, so a finding
 reported at a different column on the same line, or under the base rule name, still matches.
 
-usage: compare.py A.json B.json [nameA nameB]
+--exclude=rule1,rule2 leaves out those rules.
+
+usage: compare.py [--loose] [--exclude=rule1,rule2] A.json B.json [nameA nameB]
 """
 import json
 import os

@@ -7,7 +7,7 @@ cd "$ROOT"
 EFFECT_SHA=8b0eac6ac46a689a7208500e2ccf9e3b80fc3898
 EXCALIDRAW_SHA=9743fa54f920249a594305c9306e8204b6dbeaf7
 
-(cd tools && npm install --no-audit --no-fund)
+(cd tools && npm ci --no-audit --no-fund)
 
 fetch() { # repo sha dest paths...
   repo=$1 sha=$2 dest=$3; shift 3
@@ -29,6 +29,9 @@ cp -R repos/effect/packages/effect/src "$E/src"
 cp repos/effect/packages/effect/package.json "$E/"
 cp configs/effect/* "$E/"
 ln -s "$ROOT/tools/node_modules" "$E/node_modules"
+# Oxlint and bun lint follow .gitignore files up to the git root, and this repo's .gitignore
+# lists the bench folders, so each one is made a git root of its own
+git -C "$E" init -q
 cat > "$E/tsconfig.json" <<X
 {
   "include": ["./src"],
@@ -56,5 +59,12 @@ done
 cp repos/excalidraw/package.json "$X/"
 cp configs/excalidraw/* "$X/"
 ln -s "$ROOT/tools/node_modules" "$X/node_modules"
+git -C "$X" init -q
+
+# Stop here if Oxlint can't find the files, so the benchmarks don't time a linter that has nothing to lint
+for d in "$E" "$X"; do
+  n=$(cd "$d" && "$ROOT/tools/node_modules/.bin/oxlint" -f json src | python3 -c 'import json,sys; print(json.load(sys.stdin)["number_of_files"])')
+  if [ "$n" -eq 0 ]; then echo "Oxlint found no files to lint in $d" >&2; exit 1; fi
+done
 
 echo "Ready. Run ./check-findings.sh, then ./run-effect.sh and ./run-excalidraw.sh"

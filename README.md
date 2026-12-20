@@ -16,11 +16,11 @@ pip3 install psutil
 ./run-excalidraw.sh
 ```
 
-`setup.sh` installs pinned versions of all three linters into `tools/` and fetches both codebases at fixed commits.
+`setup.sh` installs pinned versions of all three linters into `tools/` and fetches both codebases at fixed commits. It also makes each bench folder a git repo of its own. Oxlint and bun lint skip anything listed in a `.gitignore` file up to the git root, and this repo's `.gitignore` lists the bench folders, so without that step they'd find nothing to lint.
 
 `check-findings.sh` runs each linter once and compares what they report, one problem at a time, matching on file, line and rule.
 
-The two run scripts time each linter and print the median wall time and peak memory usage. bun lint and Oxlint get 10 runs each after 2 warmup runs, and ESLint gets 3. The results are saved to `results/` as JSON lines. Each ESLint run on Effect can take about a minute and use up to 4 GB of memory.
+The two run scripts time each linter and print the median wall time, the fastest and slowest runs, and the median peak memory usage. bun lint and Oxlint get 10 runs each after 2 warmup runs. ESLint gets 3 runs, after 1 warmup run on Excalidraw and none on Effect, where each run can take about a minute and use up to 4 GB of memory. ESLint also runs a second time with `--concurrency=2`, so it can use both cores of the machine the results came from. The results are saved to `results/` as JSON lines. If a linter crashes, the script stops instead of recording the run.
 
 ## Configs
 
@@ -36,4 +36,6 @@ In `configs/excalidraw`:
 - `oxlint.migrated.json` is that config converted with `@oxlint/migrate`.
 - `oxlint.vite-default.json` is the Oxlint config the template ships today, from create-vite 9.4.1.
 
-bun lint supports both ESLint and Oxlint configs, so it runs with all of them.
+The migration tool couldn't convert ESLint's `no-useless-assignment` rule, so the migrated Oxlint configs run one rule fewer than the ESLint configs they came from.
+
+bun lint supports both ESLint and Oxlint configs, so it runs with all of them. With an Oxlint config, Bun aims to report the same problems as Oxlint 1.87, while this repo uses Oxlint 1.98, so the two can disagree on rules that changed between those versions.
