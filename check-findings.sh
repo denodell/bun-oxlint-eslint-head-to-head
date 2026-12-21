@@ -5,6 +5,7 @@ set -u
 F="$OUTDIR/findings" && mkdir -p "$F"
 C() { python3 "$ROOT/compare.py" "$@"; }
 OX() { python3 "$ROOT/oxjson2eslint.py" "$@"; }
+BIOME() { python3 "$ROOT/biomejson2eslint.py" "$@"; }
 
 cd "$ROOT/effect-bench"
 echo "== Effect, recommendedTypeChecked"
@@ -31,6 +32,9 @@ oxlint -c oxlint.migrated.json -f json src > "$F/excal-oxlint.raw.json"
 OX "$F/excal-oxlint.raw.json" "$F/excal-oxlint.json"
 C "$F/excal-eslint.json" "$F/excal-bun.json" ESLint bun
 C --loose "$F/excal-eslint.json" "$F/excal-oxlint.json" ESLint oxlint
+biome lint --reporter=json --max-diagnostics=none src > "$F/excal-biome.raw.json"
+BIOME "$F/excal-biome.raw.json" "$F/excal-biome.json"
+C --any-rule "$F/excal-eslint.json" "$F/excal-biome.json" ESLint biome
 
 echo "== Excalidraw, Vite's current Oxlint config"
 bun lint --config oxlint.vite-default.json -f json -o "$F/excal-bun-vite.raw.json" src

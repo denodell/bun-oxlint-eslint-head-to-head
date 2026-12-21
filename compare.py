@@ -5,13 +5,14 @@
 reported at a different column on the same line, or under the base rule name, still matches.
 
 --exclude=rule1,rule2 leaves out those rules.
+--any-rule matches on file and line only, for linters whose rule names differ from ESLint's, such as Biome.
 
-usage: compare.py [--loose] [--exclude=rule1,rule2] A.json B.json [nameA nameB]
+usage: compare.py [--loose] [--any-rule] [--exclude=rule1,rule2] A.json B.json [nameA nameB]
 """
 import json
 import os
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 
 
 def norm_rule(rule):
@@ -29,6 +30,9 @@ def norm_rule(rule):
 LOOSE = "--loose" in sys.argv
 if LOOSE:
     sys.argv.remove("--loose")
+ANY_RULE = "--any-rule" in sys.argv
+if ANY_RULE:
+    sys.argv.remove("--any-rule")
 EXCLUDE = set()
 for arg in list(sys.argv):
     if arg.startswith("--exclude="):
@@ -39,6 +43,7 @@ for arg in list(sys.argv):
 def load(path):
     data = json.load(open(path))
     keys = Counter()
+    rules_at = defaultdict(list)
     for f in data:
         rel = os.path.relpath(f["filePath"], os.path.dirname(os.path.abspath(path))) if os.path.isabs(f["filePath"]) else f["filePath"]
         rel = rel.split("src/", 1)[-1]
@@ -48,22 +53,31 @@ def load(path):
                 rule = rule.replace("@typescript-eslint/", "").replace("react-hooks/", "react/").replace("react-refresh/", "react/")
             if rule and rule.replace("@typescript-eslint/", "") in EXCLUDE:
                 continue
-            col = None if LOOSE else m.get("column")
-            keys[(rel, m.get("line"), col, rule)] += 1
-    return keys
+            if ANY_RULE:
+                key = (rel, m.get("line"), None, None)
+                rules_at[key].append(rule)
+            else:
+                key = (rel, m.get("line"), None if LOOSE else m.get("column"), rule)
+            keys[key] += 1
+    return keys, rules_at
 
 
 def main():
-    a, b = load(sys.argv[1]), load(sys.argv[2])
+    (a, rules_a), (b, rules_b) = load(sys.argv[1]), load(sys.argv[2])
     na, nb = (sys.argv[3], sys.argv[4]) if len(sys.argv) > 4 else ("A", "B")
     only_a, only_b = a - b, b - a
     both = a & b
-    print(f"{na}: {sum(a.values())}  {nb}: {sum(b.values())}  same place+rule: {sum(both.values())}")
+    same = "same place" if ANY_RULE else "same place+rule"
+    print(f"{na}: {sum(a.values())}  {nb}: {sum(b.values())}  {same}: {sum(both.values())}")
     print(f"only {na}: {sum(only_a.values())}  only {nb}: {sum(only_b.values())}")
-    for name, only in ((na, only_a), (nb, only_b)):
+    for name, only, rules in ((na, only_a, rules_a), (nb, only_b, rules_b)):
         c = Counter()
         for k, v in only.items():
-            c[k[3]] += v
+            if ANY_RULE:
+                for rule in rules[k][:v]:
+                    c[rule] += 1
+            else:
+                c[k[3]] += v
         print(f"  only {name} by rule:", c.most_common(12))
 
 

@@ -1,6 +1,6 @@
 # Bun's linter vs Oxlint vs ESLint - head-to-head
 
-This compares ESLint, Oxlint and bun lint on two codebases. The first is Effect's source with typescript-eslint's type-aware rules, which is the setup from Bun 1.5's release post. The second is Excalidraw, linted with the setups from Vite's React TypeScript template.
+This compares ESLint, Oxlint and bun lint on two codebases. The first is Effect's source with typescript-eslint's type-aware rules, which is the setup from Bun 1.5's release post. The second is Excalidraw, linted with the setups from Vite's React TypeScript template. Biome runs on Excalidraw too. It isn't in the Effect comparison, because it can't run typescript-eslint's type-aware rules.
 
 ## Requirements
 
@@ -35,6 +35,7 @@ In `configs/excalidraw`:
 - `eslint.config.mjs` is the ESLint config that Vite's React TypeScript template used to ship, with typescript-eslint, React Hooks and React Refresh.
 - `oxlint.migrated.json` is that config converted with `@oxlint/migrate`.
 - `oxlint.vite-default.json` is the Oxlint config the template ships today, from create-vite 9.4.1.
+- `biome.json` is the ESLint config converted with `biome migrate eslint --include-inspired --include-nursery`. Biome doesn't have the React Compiler rules from eslint-plugin-react-hooks yet, and a few other rules are missing too, so it runs fewer rules than ESLint. Its rule names are different from ESLint's, so `check-findings.sh` compares the two by file and line instead of by rule.
 
 The migration tool couldn't convert ESLint's `no-useless-assignment` rule, so the migrated Oxlint configs run one rule fewer than the ESLint configs they came from.
 
