@@ -1,0 +1,12 @@
+{"label": "bun-lint", "run": 0, "wall_s": 1.716, "peak_rss_mib": 272.9, "exit": 1}
+{"label": "bun-lint", "run": 1, "wall_s": 1.702, "peak_rss_mib": 274.6, "exit": 1}
+{"label": "bun-lint", "run": 2, "wall_s": 1.667, "peak_rss_mib": 273.5, "exit": 1}
+{"label": "bun-lint", "run": 3, "wall_s": 1.55, "peak_rss_mib": 273.2, "exit": 1}
+{"label": "bun-lint", "run": 4, "wall_s": 1.583, "peak_rss_mib": 277.6, "exit": 1}
+{"label": "bun-lint", "run": 5, "wall_s": 1.695, "peak_rss_mib": 277.7, "exit": 1}
+{"label": "bun-lint", "run": 6, "wall_s": 1.784, "peak_rss_mib": 276.2, "exit": 1}
+{"label": "bun-lint", "run": 7, "wall_s": 1.716, "peak_rss_mib": 276.5, "exit": 1}
+{"label": "bun-lint", "run": 8, "wall_s": 1.662, "peak_rss_mib": 273.9, "exit": 1}
+{"label": "bun-lint", "run": 9, "wall_s": 1.626, "peak_rss_mib": 273.7, "exit": 1}
+{"label": "oxlint", "run": 0, "wall_s": 3.854, "peak_rss_mib": 879.3, "exit": 1}
+{"label": "oxlint", "run": 1, "wall_s": 3.679, "peak_rss_mib": 838.2, "exit": 1}
